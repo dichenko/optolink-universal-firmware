@@ -5,7 +5,10 @@
 ## Скачать
 
 - [Флешер для Windows](https://github.com/dichenko/optolink-universal-firmware/releases/download/flasher-v1.0.0/OptoLink-M0-Flasher.exe)
-- Прошивка v0.1.3: [ota.bin](https://github.com/dichenko/optolink-universal-firmware/releases/download/v0.1.3-m0/OptoLink-M0-ESP32-C3.ota.bin) · [factory.bin](https://github.com/dichenko/optolink-universal-firmware/releases/download/v0.1.3-m0/OptoLink-M0-ESP32-C3.factory.bin) · [SHA256SUMS](https://github.com/dichenko/optolink-universal-firmware/releases/download/v0.1.3-m0/SHA256SUMS.txt)
+- Прошивка v0.1.3:
+  - [ota.bin](https://github.com/dichenko/optolink-universal-firmware/releases/download/v0.1.3-m0/OptoLink-M0-ESP32-C3.ota.bin) — для обновления через веб-интерфейс адаптера.
+  - [factory.bin](https://github.com/dichenko/optolink-universal-firmware/releases/download/v0.1.3-m0/OptoLink-M0-ESP32-C3.factory.bin) — полный образ для ручной записи через esptool с адреса `0x0`. Флешер скачивает его сам.
+  - [SHA256SUMS](https://github.com/dichenko/optolink-universal-firmware/releases/download/v0.1.3-m0/SHA256SUMS.txt) — контрольные суммы.
 
 ## Прошить
 
