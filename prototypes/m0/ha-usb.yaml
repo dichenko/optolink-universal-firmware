@@ -29,7 +29,7 @@ external_components:
   - source:
       type: local
       path: components
-    components: [optolink_usb_spike]
+    components: [optolink_usb_spike, optolink_portal]
 
 optolink_usb_spike:
   tx_gpio: ${optical_tx_gpio}
@@ -46,6 +46,8 @@ wifi:
     ap_timeout: 1s
 
 captive_portal:
+
+optolink_portal:
 
 api:
   reboot_timeout: 0s
