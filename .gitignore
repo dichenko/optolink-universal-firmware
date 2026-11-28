@@ -5,3 +5,4 @@
 __pycache__/
 secrets.yaml
 tools/windows-flasher/dist/
+AGENTS.md
