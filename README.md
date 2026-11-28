@@ -1,41 +1,22 @@
 # OptoLink Universal
 
-Прошивка для адаптера OptoLink на плате ESP32‑C3 Super Mini. Доступна стендовая версия M0 с настройкой Wi‑Fi и проверкой USB. Подключение к котлу находится в разработке.
+Прошивка для адаптера OptoLink на ESP32‑C3 Super Mini (4 МБ flash). Сейчас доступна стендовая версия M0: настройка Wi‑Fi и проверка USB. Подключение к котлу в разработке.
 
-## Прошить плату
+## Скачать
 
-Понадобятся компьютер с Windows x64, интернет, ESP32‑C3 Super Mini с 4 МБ памяти и USB‑C кабель с передачей данных.
+- [Флешер для Windows](https://github.com/dichenko/optolink-universal-firmware/releases/download/flasher-v1.0.0/OptoLink-M0-Flasher.exe)
+- Прошивка v0.1.3: [ota.bin](https://github.com/dichenko/optolink-universal-firmware/releases/download/v0.1.3-m0/OptoLink-M0-ESP32-C3.ota.bin) · [factory.bin](https://github.com/dichenko/optolink-universal-firmware/releases/download/v0.1.3-m0/OptoLink-M0-ESP32-C3.factory.bin) · [SHA256SUMS](https://github.com/dichenko/optolink-universal-firmware/releases/download/v0.1.3-m0/SHA256SUMS.txt)
 
-1. Скачайте и запустите **[флешер OptoLink](https://github.com/dichenko/optolink-universal-firmware/releases/download/flasher-v1.0.0/OptoLink-M0-Flasher.exe)**.
-2. Подключите плату к компьютеру и дождитесь сообщения «Контроллер обнаружен».
-3. Нажмите «Прошить» и дождитесь сообщения «Прошивка завершена».
+## Прошить
 
-Флешер автоматически скачает последнюю версию прошивки. Если плата не определяется, попробуйте другой USB‑порт или кабель.
+**Windows.** Запустите флешер, подключите плату, нажмите «Прошить». Он сам скачает последнюю прошивку.
 
-## Скачать бинарники прошивки
-
-Файлы каждой версии лежат на странице [Releases](https://github.com/dichenko/optolink-universal-firmware/releases) в выпусках `vX.Y.Z-m0`. Текущая версия — [v0.1.3-m0](https://github.com/dichenko/optolink-universal-firmware/releases/tag/v0.1.3-m0):
-
-- [OptoLink-M0-ESP32-C3.factory.bin](https://github.com/dichenko/optolink-universal-firmware/releases/download/v0.1.3-m0/OptoLink-M0-ESP32-C3.factory.bin) — полный образ, записывается с адреса `0x0`.
-- [OptoLink-M0-ESP32-C3.ota.bin](https://github.com/dichenko/optolink-universal-firmware/releases/download/v0.1.3-m0/OptoLink-M0-ESP32-C3.ota.bin) — только приложение, для обновления без перезаписи остального flash.
-- [SHA256SUMS.txt](https://github.com/dichenko/optolink-universal-firmware/releases/download/v0.1.3-m0/SHA256SUMS.txt) — контрольные суммы.
-
-## Обновить без Windows
-
-Если под рукой нет компьютера с Windows, обновите прошивку через веб-интерфейс точки доступа. Подойдёт телефон или любой компьютер.
-
-1. Скачайте [OptoLink-M0-ESP32-C3.ota.bin](https://github.com/dichenko/optolink-universal-firmware/releases/download/v0.1.3-m0/OptoLink-M0-ESP32-C3.ota.bin) на устройство, с которого будете обновлять.
-2. Подключитесь к сети **optolink-m0-aabbcc** (пароль **12345678**) и откройте [192.168.4.1](http://192.168.4.1/).
-3. В блоке «Сервисное обновление прошивки» выберите скачанный `.ota.bin` и нажмите «Загрузить обновление». Подтвердите установку.
-4. Не отключайте питание, пока адаптер перезапускается. После перезапуска снова появится сеть **optolink-m0-aabbcc**.
-
-Для обновления нужен именно `.ota.bin`; `.factory.bin` через веб-интерфейс не загружайте, он предназначен для флешера.
+**Без Windows.** Подключитесь к Wi‑Fi `optolink-m0-aabbcc` (пароль `12345678`), откройте [192.168.4.1](http://192.168.4.1/), в блоке «Сервисное обновление прошивки» выберите `ota.bin` и нажмите «Загрузить обновление». `factory.bin` нужен только флешеру.
 
 ## Подключить к Wi‑Fi
 
-1. На телефоне подключитесь к сети вида **optolink-m0-aabbcc**. Последние шесть символов индивидуальны для каждой платы.
-2. Введите пароль **12345678**.
-3. Откройте [192.168.4.1](http://192.168.4.1/), выберите домашнюю сеть 2,4 ГГц, введите её пароль и нажмите «Подключить адаптер».
-4. Верните телефон в домашнюю сеть.
+1. Подключитесь к сети `optolink-m0-aabbcc` (последние 6 символов у каждой платы свои), пароль `12345678`.
+2. Откройте [192.168.4.1](http://192.168.4.1/), выберите домашнюю сеть 2,4 ГГц, введите пароль и нажмите «Подключить адаптер».
+3. Верните телефон в домашнюю сеть.
 
-Если телефон сообщает, что в сети адаптера нет интернета, выберите «Оставаться в этой сети». После успешного подключения к роутеру точка настройки закрывается. При повторной прошивке настройки сети сохраняются.
+Если телефон пишет, что в сети нет интернета, выберите «Оставаться в этой сети».
