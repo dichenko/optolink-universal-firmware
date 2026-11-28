@@ -33,7 +33,7 @@ main { display: grid; gap: 16px; padding-block: 20px 32px; align-items: start }
 .device::before { content: ""; position: absolute; inset: 0; z-index: -2; background-image: radial-gradient(#55806a 1px, transparent 1px); background-size: 16px 16px; opacity: .36 }
 .optic { position: absolute; width: 220px; aspect-ratio: 1; right: -75px; top: -85px; border-radius: 50%; z-index: -1;
   background: repeating-radial-gradient(circle, transparent 0 10px, #6c997744 11px 12px, transparent 13px 21px); }
-.device h2 { position: relative; margin: 0; font-size: 1.35rem; letter-spacing: -.035em }
+.device h2 { position: relative; margin: 0; font-size: 1.35rem; letter-spacing: -.035em; overflow-wrap: anywhere }
 .device small, .label { font-size: .8125rem; font-weight: 550 }
 .device small { color: #daeddb }
 .device dl { margin: 16px 0 0; padding-top: 12px; border-top: 1px solid #527368; display: grid; gap: 6px }
@@ -138,11 +138,11 @@ const text = {
     image: 'Файл OTA для OptoLink M0 (.bin)', upload: 'Загрузить обновление',
     choose: 'Выберите сеть', manual: 'Ввести имя сети вручную', loading: 'Запрашиваем список сетей…',
     empty: 'Список пуст. Обновите его или введите имя сети вручную.',
-    scanError: 'Список недоступен. Проверьте связь с OptoLink M0 или введите имя сети вручную.',
+    scanError: 'Список недоступен. Проверьте подключение к точке OptoLink или введите имя сети вручную.',
     show: 'Показать', hide: 'Скрыть', open: 'Открытая сеть', optional: 'Для открытой сети оставьте поле пустым.',
     invalidSsid: 'Введите имя сети длиной до 32 байт.', invalidKey: 'Введите пароль длиной от 8 до 63 байт или ключ из 64 шестнадцатеричных цифр.',
-    sending: 'Передаём настройки…', saved: 'Настройки приняты. Адаптер подключается к роутеру. Точка OptoLink M0 может исчезнуть.',
-    failed: 'Ответ от адаптера не получен. Проверьте подключение к OptoLink M0 перед повторной попыткой.',
+    sending: 'Передаём настройки…', saved: 'Настройки приняты. Адаптер подключается к роутеру. Точка настройки может исчезнуть.',
+    failed: 'Ответ от адаптера не получен. Проверьте подключение к точке OptoLink перед повторной попыткой.',
     rejected: 'Адаптер отклонил настройки. Проверьте имя сети и пароль.',
     confirmUpdate: 'Записать выбранную прошивку? После обновления адаптер перезагрузится.'
   },
@@ -153,11 +153,11 @@ const text = {
     image: 'OptoLink M0 OTA file (.bin)', upload: 'Upload update',
     choose: 'Choose a network', manual: 'Enter network name manually', loading: 'Getting network list…',
     empty: 'No networks listed. Refresh or enter the network name manually.',
-    scanError: 'Network list unavailable. Check your connection to OptoLink M0 or enter the network name manually.',
+    scanError: 'Network list unavailable. Check your connection to the OptoLink setup network or enter the network name manually.',
     show: 'Show', hide: 'Hide', open: 'Open network', optional: 'Leave blank for an open network.',
     invalidSsid: 'Enter a network name of up to 32 bytes.', invalidKey: 'Enter an 8–63 byte password or a 64-digit hexadecimal key.',
-    sending: 'Sending settings…', saved: 'Settings accepted. The adapter is connecting to your router. The OptoLink M0 network may disappear.',
-    failed: 'No reply from the adapter. Check your connection to OptoLink M0 before trying again.',
+    sending: 'Sending settings…', saved: 'Settings accepted. The adapter is connecting to your router. The setup network may disappear.',
+    failed: 'No reply from the adapter. Check your connection to the OptoLink setup network before trying again.',
     rejected: 'The adapter rejected these settings. Check the network name and password.',
     confirmUpdate: 'Install the selected firmware? The adapter will restart after the update.'
   }
@@ -222,7 +222,9 @@ async function refresh() {
       if (!r.ok) throw Error();
       return r.json();
     });
-    aps = data.aps.filter(ap => typeof ap.ssid === 'string' && ap.ssid.length).sort((a,b) => b.rssi - a.rssi);
+    byId('device-name').textContent = data.name || 'OptoLink M0';
+    aps = data.aps.filter(ap => typeof ap.ssid === 'string' && ap.ssid.length && ap.ssid !== data.name)
+      .sort((a,b) => b.rssi - a.rssi);
     byId('mac').textContent = data.mac;
     byId('device-id').hidden = !data.mac;
     scanMessage = aps.length ? '' : 'empty';

@@ -41,7 +41,7 @@ optolink_usb_spike:
 wifi:
   reboot_timeout: 0s
   ap:
-    ssid: "OptoLink M0"
+    # ESPHome uses the device name, including its MAC suffix, as the SSID.
     password: "12345678"
     ap_timeout: 1s
 
