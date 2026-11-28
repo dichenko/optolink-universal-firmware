@@ -42,7 +42,7 @@ wifi:
   reboot_timeout: 0s
   ap:
     ssid: "OptoLink M0"
-    password: !secret m0_ap_password
+    password: "12345678"
     ap_timeout: 1s
 
 captive_portal:

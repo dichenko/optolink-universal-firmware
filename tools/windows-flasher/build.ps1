@@ -9,10 +9,7 @@ $ErrorActionPreference = 'Stop'
 $project = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $python = Join-Path $project '.venv/Scripts/python.exe'
 if (!$Firmware) {
-    $Firmware = Join-Path $project '.m0-cache/optolink-m0-loopback-20261128.bin'
-    if (!$ExpectedSha256) {
-        $ExpectedSha256 = 'e0a40a345c821ec11c086e78235eb4dc0bd2b317a7a9453e5f3d3b37fb3251ce'
-    }
+    throw 'Specify the OptoLink M0 factory image with -Firmware.'
 }
 if (!$ExpectedSha256) {
     throw 'Specify the expected SHA-256 for the selected OptoLink M0 factory image.'
