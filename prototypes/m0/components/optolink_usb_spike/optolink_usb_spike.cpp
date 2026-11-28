@@ -1,5 +1,6 @@
 #include "optolink_usb_spike.h"
 
+#include "esphome/components/optolink_mode/mode.h"
 #include "driver/uart.h"
 #include "driver/usb_serial_jtag.h"
 #include "esphome/core/log.h"
@@ -28,6 +29,10 @@ struct PendingBytes {
 }  // namespace
 
 void OptolinkUsbSpike::setup() {
+  if (optolink_mode::wifi_configured()) {
+    ESP_LOGI(TAG, "Wi-Fi configured: USB-UART bridge disabled");
+    return;
+  }
   if (tx_ < 0 && !internal_loopback_)
     return;
 

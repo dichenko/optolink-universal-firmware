@@ -1,0 +1,1 @@
+﻿upstream: https://github.com/SoulSolistice/esphome_vitohome commit 8ac2dafc44e05fba4300acaffa168103d087f016 (GPLv3). Local modifications are listed in LOCAL_CHANGES.md.

@@ -1,4 +1,5 @@
 #include "optolink_portal.h"
+#include "esphome/core/application.h"
 #include <algorithm>
 #include <cctype>
 
@@ -26,6 +27,9 @@ void Portal::handleRequest(AsyncWebServerRequest *request) {
       return;
     }
     captive_portal::global_captive_portal->handle_wifisave(request);
+    // Режим выбирается при старте: после сохранения сети перезагружаемся, чтобы USB-UART мост
+    // уступил оптический порт протокольному движку. Задержка даёт отправить ответ и записать настройки.
+    this->set_timeout("reboot_after_wifisave", 2500, []() { App.safe_reboot(); });
     return;
   }
   auto *response = request->beginResponse(200, "text/html; charset=utf-8", page_, size_);

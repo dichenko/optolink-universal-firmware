@@ -1,0 +1,84 @@
+# Профиль датапоинтов: Vitodens / Vitotronic 200 (ident 0x20CB), протокол P300.
+# Адреса и конвертеры взяты из каталога Vitosoft (.m0-cache/vitohome/example/catalogs/de/vscotho1_20.yaml).
+# НЕ ПРОВЕРЕНО на реальном котле: стенда с контроллером или эмулятором нет.
+# Профиль только для чтения. Запись параметров требует отдельной проверки на контроллере.
+
+sensor:
+  - platform: vitohome
+    name: "Температура котла"
+    id: boiler_temp
+    address: 0x0810
+    length: 2
+    converter: div10
+    signed: false
+    unit_of_measurement: "°C"
+    device_class: temperature
+    state_class: measurement
+    accuracy_decimals: 1
+    update_interval: 60s
+  - platform: vitohome
+    name: "Температура наружная"
+    id: outdoor_temp
+    address: 0x5525
+    length: 2
+    converter: div10
+    unit_of_measurement: "°C"
+    device_class: temperature
+    state_class: measurement
+    accuracy_decimals: 1
+    update_interval: 60s
+  - platform: vitohome
+    name: "Температура ГВС"
+    id: dhw_temp
+    address: 0x0812
+    length: 2
+    converter: div10
+    unit_of_measurement: "°C"
+    device_class: temperature
+    state_class: measurement
+    accuracy_decimals: 1
+    update_interval: 60s
+  - platform: vitohome
+    name: "Температура уходящих газов"
+    id: flue_temp
+    address: 0x0816
+    length: 2
+    converter: div10
+    unit_of_measurement: "°C"
+    device_class: temperature
+    state_class: measurement
+    accuracy_decimals: 1
+    entity_category: diagnostic
+    update_interval: 60s
+  - platform: vitohome
+    name: "Температура ГВС заданная (эффективная)"
+    id: dhw_setpoint_effective
+    address: 0x6500
+    length: 2
+    converter: div10
+    unit_of_measurement: "°C"
+    device_class: temperature
+    accuracy_decimals: 1
+    entity_category: diagnostic
+    update_interval: 300s
+  - platform: vitohome
+    name: "Запусков горелки"
+    id: burner_starts
+    address: 0x088A
+    length: 4
+    converter: noconv
+    state_class: total_increasing
+    accuracy_decimals: 0
+    entity_category: diagnostic
+    update_interval: 600s
+
+  - platform: vitohome
+    name: "Заданная температура ГВС"
+    id: dhw_setpoint
+    address: 0x6300
+    length: 1
+    converter: noconv
+    unit_of_measurement: "°C"
+    device_class: temperature
+    accuracy_decimals: 0
+    update_interval: 300s

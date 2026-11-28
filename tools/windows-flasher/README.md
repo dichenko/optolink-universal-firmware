@@ -17,6 +17,8 @@ uv pip install --python .venv/Scripts/python.exe -r tools/windows-flasher/requir
 
 ## Публикация прошивки
 
-Соберите [стенд M0](../../prototypes/m0/README.md) с параметром `-s usb_internal_loopback true` и отдельным стендовым ключом API. Прикрепите к выпуску с тегом `vX.Y.Z-m0` перед его публикацией `firmware.factory.bin` под именем `OptoLink-M0-ESP32-C3.factory.bin`, `firmware.ota.bin` под именем `OptoLink-M0-ESP32-C3.ota.bin` и `SHA256SUMS.txt` с суммами обоих файлов. Подробные правила — в [AGENTS.md](../../AGENTS.md). Флешер при каждом нажатии выбирает наибольшую версию M0 из опубликованных выпусков, включая предрелизы. Перед записью он сверяет размер и SHA-256 из данных о файле GitHub. [Справка GitHub о файлах выпусков](https://docs.github.com/en/rest/releases/assets)
+Соберите [M0](../../prototypes/m0/README.md) с отдельным ключом API для выпуска. Конфигурация для оптической головки использует GPIO21/GPIO20 и `usb_internal_loopback: "false"`. Параметр `-s usb_internal_loopback true` предназначен для стендовой проверки USB.
+
+Прикрепите к выпуску с тегом `vX.Y.Z-m0` файлы `firmware.factory.bin` и `firmware.ota.bin` под именами `OptoLink-M0-ESP32-C3.factory.bin` и `OptoLink-M0-ESP32-C3.ota.bin`. Добавьте контрольные суммы SHA-256 и соответствующие исходники. Флешер при каждом нажатии выбирает наибольшую версию M0 из опубликованных выпусков, включая предрелизы. Перед записью он сверяет размер и SHA-256 заводского образа по данным GitHub. [Справка GitHub о файлах выпусков](https://docs.github.com/en/rest/releases/assets)
 
 Запись и проверку выполняет esptool 5.6.0 (GPL-2.0-or-later). Обнаружение порта использует pySerial 3.5, окно — Tkinter, упаковку — PyInstaller 6.22.3. [Документация Espressif](https://docs.espressif.com/projects/esptool/en/latest/esp32c3/esptool/scripting.html), [лицензия esptool](https://github.com/espressif/esptool/blob/v5.6.0/LICENSE)

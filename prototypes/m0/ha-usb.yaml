@@ -1,9 +1,12 @@
 substitutions:
-  optical_tx_gpio: "-1"
-  optical_rx_gpio: "-1"
+  optical_tx_gpio: "21"
+  optical_rx_gpio: "20"
   optical_invert_tx: "false"
   optical_invert_rx: "false"
   usb_internal_loopback: "false"
+
+packages:
+  profile: !include profile-vitodens-p300.yaml
 
 esphome:
   name: optolink-m0
@@ -20,6 +23,8 @@ esp32:
       CONFIG_ESP_CONSOLE_NONE: "y"
       CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG: "n"
       CONFIG_ESP_CONSOLE_SECONDARY_NONE: "y"
+      # Оптический порт сидит на GPIO20/21 (UART0): гасим лог второго загрузчика. ROM-лог (BOOT_ROM_LOG_*) НЕ трогать: он пережигает eFuse безвозвратно.
+      CONFIG_BOOTLOADER_LOG_LEVEL_NONE: "y"
 
 logger:
   hardware_uart: UART0
@@ -29,7 +34,25 @@ external_components:
   - source:
       type: local
       path: components
-    components: [optolink_usb_spike, optolink_portal]
+    components: [optolink_mode, optolink_usb_spike, optolink_portal, vitohome]
+
+optolink_mode:
+
+# Порт для протокольного движка (режим Wi-Fi). Мост USB-UART использует UART1 на тех же пинах.
+uart:
+  id: optolink_uart
+  tx_pin: GPIO${optical_tx_gpio}
+  rx_pin: GPIO${optical_rx_gpio}
+  baud_rate: 4800
+  data_bits: 8
+  parity: EVEN
+  stop_bits: 2
+
+vitohome:
+  id: vito
+  uart_id: optolink_uart
+  protocol: P300
+  update_interval: 60s
 
 optolink_usb_spike:
   tx_gpio: ${optical_tx_gpio}

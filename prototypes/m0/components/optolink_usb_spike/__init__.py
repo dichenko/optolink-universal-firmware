@@ -16,8 +16,8 @@ def validate_pin_pair(config):
         raise cv.Invalid("Internal loopback requires unassigned GPIOs and disabled inversion")
     if tx == rx == -1:
         return config
-    # Exclude strapping, flash, native USB and the boot console pins.
-    usable = {0, 1, 3, 4, 5, 6, 7, 10}
+    # Exclude strapping, flash and native USB pins. GPIO20/21 are the board's UART0 pins.
+    usable = {0, 1, 3, 4, 5, 6, 7, 10, 20, 21}
     if tx not in usable or rx not in usable or tx == rx:
         raise cv.Invalid("Supply two distinct, verified ESP32-C3 UART GPIOs")
     return config

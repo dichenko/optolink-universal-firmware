@@ -10,6 +10,7 @@ class OptolinkUsbSpike final : public Component {
       : tx_(tx), rx_(rx), invert_tx_(invert_tx), invert_rx_(invert_rx),
         internal_loopback_(internal_loopback) {}
   void setup() override;
+  float get_setup_priority() const override { return setup_priority::AFTER_WIFI; }
 
  private:
   void forward_bytes_();
