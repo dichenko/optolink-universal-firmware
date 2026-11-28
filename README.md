@@ -12,6 +12,14 @@ OptoLink Universal — проект прошивки для оптическог
 
 Если плата не определяется, попробуйте другой USB‑порт или кабель с передачей данных.
 
+## Скачать бинарники прошивки
+
+Файлы каждой версии лежат на странице [Releases](https://github.com/dichenko/optolink-universal-firmware/releases) в выпусках `vX.Y.Z-m0`. Текущая версия — [v0.1.3-m0](https://github.com/dichenko/optolink-universal-firmware/releases/tag/v0.1.3-m0):
+
+- [OptoLink-M0-ESP32-C3.factory.bin](https://github.com/dichenko/optolink-universal-firmware/releases/download/v0.1.3-m0/OptoLink-M0-ESP32-C3.factory.bin) — полный образ, записывается с адреса `0x0`.
+- [OptoLink-M0-ESP32-C3.ota.bin](https://github.com/dichenko/optolink-universal-firmware/releases/download/v0.1.3-m0/OptoLink-M0-ESP32-C3.ota.bin) — только приложение, для обновления без перезаписи остального flash.
+- [SHA256SUMS.txt](https://github.com/dichenko/optolink-universal-firmware/releases/download/v0.1.3-m0/SHA256SUMS.txt) — контрольные суммы.
+
 ## Как открыть портал Wi‑Fi
 
 1. На телефоне или компьютере откройте список сетей Wi‑Fi.
