@@ -20,6 +20,17 @@ OptoLink Universal — проект прошивки для оптическог
 - [OptoLink-M0-ESP32-C3.ota.bin](https://github.com/dichenko/optolink-universal-firmware/releases/download/v0.1.3-m0/OptoLink-M0-ESP32-C3.ota.bin) — только приложение, для обновления без перезаписи остального flash.
 - [SHA256SUMS.txt](https://github.com/dichenko/optolink-universal-firmware/releases/download/v0.1.3-m0/SHA256SUMS.txt) — контрольные суммы.
 
+## Обновить без Windows
+
+Если под рукой нет компьютера с Windows, обновите прошивку через веб-интерфейс точки доступа. Подойдёт телефон или любой компьютер.
+
+1. Скачайте [OptoLink-M0-ESP32-C3.ota.bin](https://github.com/dichenko/optolink-universal-firmware/releases/download/v0.1.3-m0/OptoLink-M0-ESP32-C3.ota.bin) на устройство, с которого будете обновлять.
+2. Подключитесь к сети **optolink-m0-aabbcc** (пароль **12345678**) и откройте [192.168.4.1](http://192.168.4.1/).
+3. В блоке «Сервисное обновление прошивки» выберите скачанный `.ota.bin` и нажмите «Загрузить обновление». Подтвердите установку.
+4. Не отключайте питание, пока адаптер перезапускается. После перезапуска снова появится сеть **optolink-m0-aabbcc**.
+
+Для обновления нужен именно `.ota.bin`; `.factory.bin` через веб-интерфейс не загружайте, он предназначен для флешера.
+
 ## Как открыть портал Wi‑Fi
 
 1. На телефоне или компьютере откройте список сетей Wi‑Fi.
