@@ -2,19 +2,26 @@ from contextlib import redirect_stderr, redirect_stdout
 from dataclasses import dataclass
 from hashlib import sha256
 from io import StringIO
-from pathlib import Path
+from itertools import count
+import json
 from queue import Empty, Queue
+import re
 from threading import Thread
 import tkinter as tk
 from tkinter import ttk
+from urllib.error import HTTPError
+from urllib.request import Request, urlopen
 
 from esptool.cmds import attach_flash, connect_esp, detect_flash_size, reset_chip, run_stub, write_flash
 from serial import SerialException
 from serial.tools.list_ports import comports
 
 
-FIRMWARE = Path(__file__).with_name("firmware.factory.bin")
-FIRMWARE_CHECKSUM = FIRMWARE.with_suffix(".sha256")
+REPOSITORY = "dichenko/optolink-universal-firmware"
+FIRMWARE_ASSET = "OptoLink-M0-ESP32-C3.factory.bin"
+FIRMWARE_TAG = re.compile(r"v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)-m0")
+FLASH_CAPACITY = 4 * 1024 * 1024
+REQUEST_TIMEOUT = 15
 ESPRESSIF_USB_SERIAL_JTAG = (0x303A, 0x1001)
 
 
@@ -29,6 +36,59 @@ class FlashError(Exception):
     pass
 
 
+def latest_firmware_release() -> dict:
+    releases = []
+    for page in count(1):
+        request = Request(
+            f"https://api.github.com/repos/{REPOSITORY}/releases?per_page=100&page={page}",
+            headers={"Accept": "application/vnd.github+json", "User-Agent": "OptoLink-M0-Flasher"},
+        )
+        with urlopen(request, timeout=REQUEST_TIMEOUT) as response:
+            batch = json.load(response)
+        if not isinstance(batch, list):
+            raise FlashError("GitHub вернул некорректный список выпусков.")
+        for release in batch:
+            version = FIRMWARE_TAG.fullmatch(release["tag_name"])
+            if version and not release["draft"]:
+                releases.append((tuple(map(int, version.groups())), release))
+        if len(batch) < 100:
+            break
+    if not releases:
+        raise FlashError("На GitHub пока нет опубликованных прошивок OptoLink M0.")
+    return max(releases, key=lambda item: item[0])[1]
+
+
+def download_latest_firmware(results: Queue) -> tuple[str, bytes]:
+    try:
+        release = latest_firmware_release()
+        tag = release["tag_name"]
+        asset = next((item for item in release["assets"] if item["name"] == FIRMWARE_ASSET), None)
+        if not asset or asset["state"] != "uploaded":
+            raise FlashError(f"Образ прошивки {tag} ещё не опубликован на GitHub.")
+
+        size = asset["size"]
+        checksum = re.fullmatch(r"sha256:([0-9a-f]{64})", asset.get("digest") or "")
+        if not isinstance(size, int) or not 0 < size <= FLASH_CAPACITY or not checksum:
+            raise FlashError(f"GitHub не подтвердил размер или SHA-256 прошивки {tag}.")
+
+        results.put(("progress", f"Скачиваю прошивку {tag}…"))
+        url = f"https://github.com/{REPOSITORY}/releases/download/{tag}/{FIRMWARE_ASSET}"
+        with urlopen(url, timeout=REQUEST_TIMEOUT) as response:
+            image = response.read(size + 1)
+    except HTTPError as error:
+        if error.code == 429 or error.headers.get("X-RateLimit-Remaining") == "0":
+            raise FlashError("GitHub ограничил число запросов. Повторите позже.") from error
+        raise FlashError("GitHub не отдал прошивку. Повторите попытку позже.") from error
+    except OSError as error:
+        raise FlashError("Нет связи с GitHub. Проверьте интернет и повторите.") from error
+    except (ValueError, KeyError, TypeError) as error:
+        raise FlashError("GitHub вернул некорректные данные о выпуске.") from error
+
+    if len(image) != size or sha256(image).hexdigest() != checksum[1]:
+        raise FlashError(f"Проверка SHA-256 для {tag} не прошла. Скачайте прошивку повторно.")
+    return tag, image
+
+
 def connected_controllers() -> tuple[Controller, ...]:
     return tuple(
         Controller(port.device, port.serial_number, port.location)
@@ -41,13 +101,10 @@ def flash_controller(controller: Controller, results: Queue) -> None:
     try:
         if connected_controllers() != (controller,):
             raise FlashError("Подключите один контроллер и повторите.")
-        try:
-            image = FIRMWARE.read_bytes()
-            expected_hash = FIRMWARE_CHECKSUM.read_text(encoding="ascii").strip()
-        except OSError as error:
-            raise FlashError("Встроенный образ недоступен.") from error
-        if sha256(image).hexdigest() != expected_hash:
-            raise FlashError("Встроенный образ повреждён.")
+        results.put(("progress", "Проверяю последнюю версию на GitHub…"))
+        tag, image = download_latest_firmware(results)
+        if connected_controllers() != (controller,):
+            raise FlashError("Контроллер изменился. Подключите одну плату и повторите.")
 
         with redirect_stdout(StringIO()), redirect_stderr(StringIO()):
             with connect_esp(port=controller.port) as chip:
@@ -61,7 +118,7 @@ def flash_controller(controller: Controller, results: Queue) -> None:
                     attach_flash(device)
                     if detect_flash_size(device) != "4MB":
                         raise FlashError("Требуется плата с 4 МБ flash.")
-                    results.put(("progress", "Записываю и проверяю прошивку…"))
+                    results.put(("progress", f"Записываю и проверяю {tag}…"))
                     # esptool checks the flashed data before returning.
                     write_flash(device, [(0, image)], no_progress=True)
                 finally:
@@ -73,7 +130,7 @@ def flash_controller(controller: Controller, results: Queue) -> None:
     except Exception:
         results.put(("error", "Не удалось прошить. Проверьте USB и повторите."))
     else:
-        results.put(("done", "Прошивка завершена"))
+        results.put(("done", f"Прошивка завершена · {tag}"))
 
 
 class FlasherApp:
@@ -93,7 +150,7 @@ class FlasherApp:
         ttk.Label(
             panel, textvariable=self.status, font=("Segoe UI", 12), wraplength=390, width=42
         ).grid(sticky="w", pady=(14, 10))
-        ttk.Label(panel, text="Запись заменит текущую прошивку.").grid(sticky="w")
+        ttk.Label(panel, text="Последняя версия с GitHub. Нужен интернет.").grid(sticky="w")
         self.button = ttk.Button(panel, text="Прошить", command=self.start, width=18)
         self.button.grid(sticky="w", pady=(14, 0))
         self.progress = ttk.Progressbar(panel, mode="indeterminate", length=155)
@@ -143,8 +200,7 @@ class FlasherApp:
                     self.flashing = False
                     self.progress.stop()
                     self.progress.grid_remove()
-                    if kind == "error":
-                        self.button.state(["!disabled"])
+                    self.button.state(["!disabled"])
         except Empty:
             pass
         self.root.after(100, self.read_results)
