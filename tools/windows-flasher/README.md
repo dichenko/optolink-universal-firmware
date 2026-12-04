@@ -17,7 +17,7 @@ uv pip install --python .venv/Scripts/python.exe -r tools/windows-flasher/requir
 
 ## Публикация прошивки
 
-Соберите [M0](../../prototypes/m0/README.md) с отдельным ключом API для выпуска. Конфигурация для оптической головки использует GPIO21/GPIO20 и `usb_internal_loopback: "false"`. Параметр `-s usb_internal_loopback true` предназначен для стендовой проверки USB.
+Соберите [M0](../../prototypes/m0/README.md). Home Assistant назначает ключ API каждой плате при первом подключении. Конфигурация для оптической головки использует GPIO21/GPIO20 и `usb_internal_loopback: "false"`. Параметр `-s usb_internal_loopback true` предназначен для стендовой проверки USB.
 
 Прикрепите к выпуску с тегом `vX.Y.Z-m0` файлы `firmware.factory.bin` и `firmware.ota.bin` под именами `OptoLink-M0-ESP32-C3.factory.bin` и `OptoLink-M0-ESP32-C3.ota.bin`. Добавьте контрольные суммы SHA-256 и соответствующие исходники. Флешер при каждом нажатии выбирает наибольшую версию M0 из опубликованных выпусков, включая предрелизы. Перед записью он сверяет размер и SHA-256 заводского образа по данным GitHub. [Справка GitHub о файлах выпусков](https://docs.github.com/en/rest/releases/assets)
 

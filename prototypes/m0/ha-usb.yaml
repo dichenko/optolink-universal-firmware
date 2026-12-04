@@ -74,8 +74,8 @@ optolink_portal:
 
 api:
   reboot_timeout: 0s
-  encryption:
-    key: !secret m0_api_key
+  # Home Assistant задаёт уникальный ключ при первом добавлении адаптера.
+  encryption: {}
 
 sensor:
   - platform: uptime
