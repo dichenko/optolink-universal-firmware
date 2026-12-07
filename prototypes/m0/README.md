@@ -26,7 +26,15 @@ $env:ESPHOME_BUILD_PATH = Join-Path $env:TEMP 'optolink-m0-build'
 .venv/Scripts/esphome.exe compile prototypes/m0/ha-usb.yaml
 ```
 
-Стендовая точка `optolink-m0-aabbcc` использует пароль `12345678`. ESPHome берёт имя сети из имени устройства и добавляет последние три байта его MAC-адреса. После проверки выводов на экземпляре можно передать `-s optical_tx_gpio 4 -s optical_rx_gpio 3` перед `compile`. При необходимости явно задайте `optical_invert_tx` и `optical_invert_rx`. Убедитесь, что ESPHome получил ожидаемую пару выводов при подготовке стендовой сборки. Загрузка прототипа перезаписывает приложение на выбранном устройстве. [Точка доступа ESPHome](https://esphome.io/components/wifi/#access-point-mode).
+Сборка по умолчанию использует GPIO6 для TX и GPIO7 для RX. Для прежней платы с TX на GPIO21 и RX на GPIO20 задайте выводы перед `compile`:
+
+```powershell
+.venv/Scripts/esphome.exe -s optical_tx_gpio 21 -s optical_rx_gpio 20 compile prototypes/m0/ha-usb.yaml
+```
+
+При необходимости задайте `optical_invert_tx` и `optical_invert_rx`. Загрузка прототипа перезаписывает приложение на выбранном устройстве.
+
+Стендовая точка `optolink-m0-aabbcc` использует пароль `12345678`. ESPHome берёт имя сети из имени устройства и добавляет последние три байта его MAC-адреса. [Точка доступа ESPHome](https://esphome.io/components/wifi/#access-point-mode).
 
 ## Подключение к Home Assistant
 
@@ -38,7 +46,7 @@ $env:ESPHOME_BUILD_PATH = Join-Path $env:TEMP 'optolink-m0-build'
 
 ## Плата и оптическая головка
 
-Текущая конфигурация Vitodens использует GPIO21 для TX и GPIO20 для RX. В ней отключён вывод ESPHome на UART0 и журнал второго загрузчика. ROM всё ещё может вывести стартовые сообщения на GPIO21 до запуска прошивки. Сборка оставляет eFuse без изменений. До выпуска проверьте на собранном адаптере холодный старт и RESET с установленной головкой, затем убедитесь, что после загрузки проходит чтение P300. [ESP32‑C3 Datasheet, раздел 3.2](https://documentation.espressif.com/esp32-c3_datasheet_en.html).
+Оптическая головка подключается к GPIO6 (TX) и GPIO7 (RX) контроллера. Эти выводы используются и в режиме USB‑моста, и при чтении P300 по Wi‑Fi. Скорость UART составляет 4800 бод, формат кадра — 8E2. Для прежних плат с головкой на UART0 сборка отключает вывод ESPHome и журнал второго загрузчика. ROM может вывести стартовые сообщения на GPIO21 до запуска прошивки. [ESP32‑C3 Datasheet](https://documentation.espressif.com/esp32-c3_datasheet_en.pdf)
 
 Пользователь указал ESP32-C3 Super Mini из статьи Duino. Для сборки выбран DIO, объём flash 4 МБ подтверждён на подключённой плате. Предложенная пара для стенда — TX GPIO4 и RX GPIO3. USB-C использует GPIO18/19. GPIO2/8/9 участвуют в загрузке, GPIO8 также управляет синим LED (активный LOW), BOOT подключён к GPIO9, а GPIO21 выдаёт загрузочный лог UART0. Назначение прикладной кнопки остаётся открытым. [Распиновка и схема платы](https://duino.ru/blog/esp32-c3-osobennosti/)
 

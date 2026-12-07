@@ -1,8 +1,12 @@
 # OptoLink Universal
 
-OptoLink Universal — проект прошивки для оптического адаптера Viessmann OptoLink на базе **ESP32-C3 Super Mini**. Сейчас доступна стендовая сборка M0. Она проверяет USB‑мост через внутреннюю петлю UART и запускает локальный портал Wi‑Fi. Подключение оптической головки и работа с котлом относятся к следующим этапам.
+OptoLink Universal — прошивка для оптического адаптера Viessmann OptoLink на базе **ESP32-C3 Super Mini**. M0 поддерживает USB‑мост, локальный портал Wi‑Fi и чтение параметров Vitodens с Vitotronic 200 (P300) по Wi‑Fi.
 
-## Как прошить плату в Windows
+## Распиновка оптической головки
+
+Готовые образы `v0.1.6-m0` используют **GPIO6 для TX** и **GPIO7 для RX** в обоих режимах. Для предыдущей платы с TX на GPIO21 и RX на GPIO20 соберите образ со своей распиновкой по [инструкции M0](prototypes/m0/README.md#сборка-на-windows).
+
+## Прошить в Windows
 
 Понадобятся ESP32‑C3 Super Mini с **4 МБ flash**, компьютер с Windows x64 и кабель USB‑C с передачей данных. Прошивка заменит текущее ПО платы.
 
@@ -14,17 +18,19 @@ OptoLink Universal — проект прошивки для оптическог
 
 ## Скачать бинарники прошивки
 
-Файлы каждой версии лежат на странице [Releases](https://github.com/dichenko/optolink-universal-firmware/releases) в выпусках `vX.Y.Z-m0`. Текущая версия — [v0.1.3-m0](https://github.com/dichenko/optolink-universal-firmware/releases/tag/v0.1.3-m0):
+Файлы текущей версии доступны в [выпуске v0.1.6-m0](https://github.com/dichenko/optolink-universal-firmware/releases/tag/v0.1.6-m0).
 
-- [OptoLink-M0-ESP32-C3.factory.bin](https://github.com/dichenko/optolink-universal-firmware/releases/download/v0.1.3-m0/OptoLink-M0-ESP32-C3.factory.bin) — полный образ, записывается с адреса `0x0`.
-- [OptoLink-M0-ESP32-C3.ota.bin](https://github.com/dichenko/optolink-universal-firmware/releases/download/v0.1.3-m0/OptoLink-M0-ESP32-C3.ota.bin) — только приложение, для обновления без перезаписи остального flash.
-- [SHA256SUMS.txt](https://github.com/dichenko/optolink-universal-firmware/releases/download/v0.1.3-m0/SHA256SUMS.txt) — контрольные суммы.
+- [OptoLink-M0-ESP32-C3.factory.bin](https://github.com/dichenko/optolink-universal-firmware/releases/download/v0.1.6-m0/OptoLink-M0-ESP32-C3.factory.bin) — полный образ, записывается с адреса `0x0`.
+- [OptoLink-M0-ESP32-C3.ota.bin](https://github.com/dichenko/optolink-universal-firmware/releases/download/v0.1.6-m0/OptoLink-M0-ESP32-C3.ota.bin) — образ приложения для обновления через веб-интерфейс.
+- [SHA256SUMS.txt](https://github.com/dichenko/optolink-universal-firmware/releases/download/v0.1.6-m0/SHA256SUMS.txt) — контрольные суммы.
+
+Прошивка распространяется по GPLv3 и включает код VitoHome. [Соответствующие исходники и файлы сборки](https://github.com/dichenko/optolink-universal-firmware/releases/download/v0.1.6-m0/OptoLink-M0-v0.1.6-source.zip) · [VitoHome](https://github.com/SoulSolistice/esphome_vitohome/tree/8ac2dafc44e05fba4300acaffa168103d087f016) · [THIRD_PARTY.md](prototypes/m0/components/vitohome/optolink/THIRD_PARTY.md)
 
 ## Обновить без Windows
 
-Если под рукой нет компьютера с Windows, обновите прошивку через веб-интерфейс точки доступа. Подойдёт телефон или любой компьютер.
+Для обновления с `v0.1.4-m0` и новее подойдёт телефон или компьютер. При переходе с `v0.1.3-m0` и ранее используйте Windows-флешер или полный образ, чтобы обновить и загрузчик.
 
-1. Скачайте [OptoLink-M0-ESP32-C3.ota.bin](https://github.com/dichenko/optolink-universal-firmware/releases/download/v0.1.3-m0/OptoLink-M0-ESP32-C3.ota.bin) на устройство, с которого будете обновлять.
+1. Скачайте [OptoLink-M0-ESP32-C3.ota.bin](https://github.com/dichenko/optolink-universal-firmware/releases/download/v0.1.6-m0/OptoLink-M0-ESP32-C3.ota.bin) на устройство, с которого будете обновлять.
 2. Подключитесь к сети **optolink-m0-aabbcc** (пароль **12345678**) и откройте [192.168.4.1](http://192.168.4.1/).
 3. В блоке «Сервисное обновление прошивки» выберите скачанный `.ota.bin` и нажмите «Загрузить обновление». Подтвердите установку.
 4. Не отключайте питание, пока адаптер перезапускается. После перезапуска снова появится сеть **optolink-m0-aabbcc**.

@@ -1,6 +1,6 @@
 substitutions:
-  optical_tx_gpio: "21"
-  optical_rx_gpio: "20"
+  optical_tx_gpio: "6"
+  optical_rx_gpio: "7"
   optical_invert_tx: "false"
   optical_invert_rx: "false"
   usb_internal_loopback: "false"
@@ -23,7 +23,7 @@ esp32:
       CONFIG_ESP_CONSOLE_NONE: "y"
       CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG: "n"
       CONFIG_ESP_CONSOLE_SECONDARY_NONE: "y"
-      # Оптический порт сидит на GPIO20/21 (UART0): гасим лог второго загрузчика. ROM-лог (BOOT_ROM_LOG_*) НЕ трогать: он пережигает eFuse безвозвратно.
+      # Для плат с оптикой на UART0 отключаем журнал второго загрузчика и сохраняем настройки ROM и eFuse.
       CONFIG_BOOTLOADER_LOG_LEVEL_NONE: "y"
 
 logger:
